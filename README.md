@@ -7,6 +7,7 @@ honest status. Designs marked "Designed only" have not been built or measured ye
 |---|---|---|---|
 | 01 | [E-commerce product catalog](01-ecommerce-product-catalog/) | Read-heavy scaling, read replicas vs a cache, separating admin from customer traffic | Designed only |
 | 02 | [API rate limiter](02-api-rate-limiter/) | Counting hops on the hot path (library vs service), choosing an algorithm per rule, atomic Redis Lua scripts, failing open | Library built + measured locally; system designed only |
+| 03 | [Notification service](03-notification-service/) | Finding unstated requirements, fan-out through an iterator tier, priority lanes that reach the provider quota, a delivery guarantee per priority | Designed only |
 
 ## How each case study is laid out
 

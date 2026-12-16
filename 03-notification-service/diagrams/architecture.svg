@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Notification service: final architecture</title>
+  <desc id="desc">Teams and services call the control service, which stores templates and campaigns in the meta database and reads contacts and opt-outs from a users database replica. Single notifications go straight to the P1 or P2 queue. Campaigns are split into chunks on a bulk queue; iterators read the cohort from the users replica and templates from the meta database, filter already-claimed users against the tracker in Redis, and enqueue one message per user on P3 or P2. Each lane has its own worker pool, which takes a token from its lane's provider budget in Redis, claims or marks the send in the tracker, and calls the providers. Messages that fail five times go to a dead-letter queue.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="490" fill="#ffffff"/>
+
+  <!-- column labels -->
+  <g font-size="12" fill="#57606a">
+    <text x="200" y="20">CONTROL AND BULK</text>
+    <text x="460" y="20">LANES</text>
+    <text x="660" y="20">WORKER POOLS</text>
+    <text x="860" y="20">EXTERNAL</text>
+  </g>
+
+  <!-- connections (drawn first so boxes sit on top) -->
+  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M150,62 H198"/>
+    <path d="M240,94 L118,134"/>
+    <path d="M210,94 L122,296"/>
+    <path d="M370,52 L458,60"/>
+    <path d="M370,74 L458,126"/>
+    <path d="M285,94 V168"/>
+    <path d="M285,214 V288"/>
+    <path d="M200,300 L136,192"/>
+    <path d="M150,326 H198"/>
+    <path d="M370,302 L458,212"/>
+    <path d="M370,294 L458,146"/>
+    <path d="M370,336 L658,348"/>
+    <path d="M600,62 H658"/>
+    <path d="M600,132 H658"/>
+    <path d="M600,202 H658"/>
+    <path d="M800,62 L858,96"/>
+    <path d="M800,132 H858"/>
+    <path d="M800,202 L858,168"/>
+    <path d="M730,224 V308"/>
+    <path d="M800,214 L858,256"/>
+  </g>
+
+  <!-- connection labels -->
+  <g font-size="12" fill="#1f2328" text-anchor="middle">
+    <rect x="452" y="322" width="140" height="20" fill="#ffffff"/>
+    <text x="522" y="336">filter (GETBIT)</text>
+    <rect x="650" y="256" width="160" height="20" fill="#ffffff"/>
+    <text x="730" y="270">token, then claim / mark</text>
+    <rect x="390" y="76" width="56" height="18" fill="#ffffff"/>
+    <text x="418" y="89">single</text>
+    <rect x="378" y="250" width="72" height="18" fill="#ffffff"/>
+    <text x="414" y="263">campaign</text>
+  </g>
+
+  <!-- actor -->
+  <rect x="20" y="40" width="130" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
+  <text x="85" y="67" font-size="13" fill="#1f2328" text-anchor="middle">Teams, services</text>
+
+  <!-- stores -->
+  <g fill="#dafbe1" stroke="#2da44e">
+    <path d="M20,140 V184 A65,9 0 0 0 150,184 V140 Z"/>
+    <ellipse cx="85" cy="140" rx="65" ry="9"/>
+    <path d="M20,300 V344 A65,9 0 0 0 150,344 V300 Z"/>
+    <ellipse cx="85" cy="300" rx="65" ry="9"/>
+    <path d="M660,320 V372 A70,10 0 0 0 800,372 V320 Z"/>
+    <ellipse cx="730" cy="320" rx="70" ry="10"/>
+  </g>
+  <g text-anchor="middle" fill="#1f2328">
+    <text x="85" y="167" font-size="14" font-weight="bold">Meta DB</text>
+    <text x="85" y="182" font-size="11" fill="#57606a">templates, campaigns</text>
+    <text x="85" y="327" font-size="14" font-weight="bold">Users replica</text>
+    <text x="85" y="342" font-size="11" fill="#57606a">contacts, opt-outs</text>
+    <text x="730" y="347" font-size="14" font-weight="bold">Redis</text>
+    <text x="730" y="363" font-size="11" fill="#57606a">tracker bitmaps,</text>
+    <text x="730" y="377" font-size="11" fill="#57606a">send budgets</text>
+  </g>
+
+  <!-- control and bulk -->
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="200" y="30" width="170" height="64" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="285" y="54" font-size="14" font-weight="bold">Control service</text>
+    <text x="285" y="71" font-size="11" fill="#57606a">API, render, route</text>
+    <text x="285" y="85" font-size="11" fill="#57606a">split campaigns into chunks</text>
+
+    <rect x="200" y="170" width="170" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="285" y="196" font-size="14" font-weight="bold">Bulk queue</text>
+
+    <rect x="200" y="290" width="170" height="64" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="285" y="314" font-size="14" font-weight="bold">Iterators</text>
+    <text x="285" y="331" font-size="11" fill="#57606a">cohort, opt-outs, render</text>
+    <text x="285" y="345" font-size="11" fill="#57606a">one 100k-user chunk per job</text>
+  </g>
+
+  <!-- lanes -->
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="460" y="40" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="530" y="59" font-size="14" font-weight="bold">P1 queue</text>
+    <text x="530" y="75" font-size="11" fill="#57606a">transactional</text>
+    <rect x="460" y="110" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="530" y="129" font-size="14" font-weight="bold">P2 queue</text>
+    <text x="530" y="145" font-size="11" fill="#57606a">default</text>
+    <rect x="460" y="180" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="530" y="199" font-size="14" font-weight="bold">P3 queue</text>
+    <text x="530" y="215" font-size="11" fill="#57606a">marketing</text>
+  </g>
+
+  <!-- pools -->
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="660" y="40" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="730" y="59" font-size="14" font-weight="bold">P1 workers</text>
+    <text x="730" y="75" font-size="11" fill="#57606a">budget 1,000/s</text>
+    <rect x="660" y="110" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="730" y="129" font-size="14" font-weight="bold">P2 workers</text>
+    <text x="730" y="145" font-size="11" fill="#57606a">budget 1,000/s</text>
+    <rect x="660" y="180" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="730" y="199" font-size="14" font-weight="bold">P3 workers</text>
+    <text x="730" y="215" font-size="11" fill="#57606a">budget 3,000/s</text>
+  </g>
+
+  <!-- external -->
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="860" y="60" width="120" height="140" rx="6" fill="#ffffff" stroke="#8c959f"/>
+    <text x="920" y="120" font-size="14" font-weight="bold">Providers</text>
+    <text x="920" y="138" font-size="11" fill="#57606a">email, push, SMS</text>
+    <text x="920" y="152" font-size="11" fill="#57606a">rate-limited</text>
+    <rect x="860" y="240" width="120" height="50" rx="6" fill="#ffebe9" stroke="#ff8182"/>
+    <text x="920" y="262" font-size="13" font-weight="bold">Dead-letter</text>
+    <text x="920" y="279" font-size="13" font-weight="bold">queue</text>
+    <text x="920" y="308" font-size="11" fill="#57606a">after 5 failed attempts</text>
+  </g>
+
+  <!-- legend -->
+  <text x="20" y="430" font-size="12" fill="#57606a">Single notifications go straight to P1 or P2. Campaigns are split into chunks on the bulk queue, expanded by iterators and sent on P3 (or P2).</text>
+  <text x="20" y="448" font-size="12" fill="#57606a">Workers take a token from their lane's provider budget before each call. P3 workers claim the user's bit before sending; P1/P2 workers mark after</text>
+  <text x="20" y="466" font-size="12" fill="#57606a">sending (ADR 0004). Each service box stands for several identical stateless servers; queues are managed (e.g. SQS).</text>
+</svg>
