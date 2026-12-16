@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rate-limiter-case-study"
+version = "0.1.0"
+description = "Redis + Lua rate limiter library for system design case study 02"
+requires-python = ">=3.10"
+dependencies = ["redis>=5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["limiter"]
+
+[tool.setuptools.package-data]
+limiter = ["lua/*.lua"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Hops per check: limiter as a service versus as a library</title>
+  <desc id="desc">Rejected design: the service calls a rate limiter load balancer, which calls a rate limiter server, which calls Redis: three hops, six network traversals per check. Chosen design: the limiter library inside the service calls Redis directly: one hop, two traversals. Measured locally, the hop alone is p50 0.53 milliseconds and the script adds 0.05 to 0.17 milliseconds.</desc>
+  <defs>
+    <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M10,0 L0,5 L10,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="330" fill="#ffffff"/>
+
+  <!-- rejected -->
+  <text x="20" y="34" font-size="14" font-weight="bold" fill="#cf222e">Rejected: limiter as a separate service</text>
+  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-start="url(#start)" marker-end="url(#end)">
+    <path d="M172,79 H248"/>
+    <path d="M422,79 H498"/>
+    <path d="M652,79 H733"/>
+  </g>
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="20" y="55" width="150" height="48" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="95" y="84" font-size="14" font-weight="bold">Service</text>
+    <rect x="250" y="55" width="170" height="48" rx="6" fill="#ffebe9" stroke="#ff8182"/>
+    <text x="335" y="84" font-size="14" font-weight="bold">Limiter load balancer</text>
+    <rect x="500" y="55" width="150" height="48" rx="6" fill="#ffebe9" stroke="#ff8182"/>
+    <text x="575" y="84" font-size="14" font-weight="bold">Limiter server</text>
+  </g>
+  <path d="M735,64 V96 A55,9 0 0 0 845,96 V64 Z" fill="#dafbe1" stroke="#2da44e"/>
+  <ellipse cx="790" cy="64" rx="55" ry="9" fill="#dafbe1" stroke="#2da44e"/>
+  <text x="790" y="90" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="middle">Redis</text>
+  <g font-size="12" fill="#57606a" text-anchor="middle">
+    <text x="210" y="70">hop 1</text>
+    <text x="460" y="70">hop 2</text>
+    <text x="692" y="70">hop 3</text>
+  </g>
+  <text x="20" y="132" font-size="12" fill="#1f2328">3 hops, each crossed there and back: 6 network traversals per check, plus 2 tiers of servers to deploy, monitor and scale.</text>
+
+  <line x1="20" y1="158" x2="980" y2="158" stroke="#d0d7de"/>
+
+  <!-- chosen -->
+  <text x="20" y="190" font-size="14" font-weight="bold" fill="#1a7f37">Chosen: limiter as a library inside each caller</text>
+  <path d="M192,235 H268" stroke="#57606a" stroke-width="1.6" fill="none" marker-start="url(#start)" marker-end="url(#end)"/>
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="20" y="211" width="170" height="48" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="105" y="232" font-size="14" font-weight="bold">Service</text>
+    <rect x="62" y="240" width="86" height="15" rx="3" fill="#fff8c5" stroke="#d4a72c"/>
+    <text x="105" y="251" font-size="10">limiter library</text>
+  </g>
+  <path d="M270,220 V252 A55,9 0 0 0 380,252 V220 Z" fill="#dafbe1" stroke="#2da44e"/>
+  <ellipse cx="325" cy="220" rx="55" ry="9" fill="#dafbe1" stroke="#2da44e"/>
+  <text x="325" y="246" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="middle">Redis</text>
+  <text x="230" y="226" font-size="12" fill="#57606a" text-anchor="middle">hop 1</text>
+
+  <rect x="430" y="200" width="550" height="72" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <g font-size="12" fill="#1f2328">
+    <text x="446" y="222">1 hop: 2 traversals per check, no extra tiers.</text>
+    <text x="446" y="242">Measured (E3, local Docker): a bare PING is p50 0.53 ms; a limiter script is</text>
+    <text x="446" y="260">p50 0.58-0.69 ms. The hop is most of the cost, so every hop removed counts.</text>
+  </g>
+  <text x="20" y="306" font-size="12" fill="#57606a">Cost of the choice: every caller knows the Redis layout, so changing it means rolling out a new library version (ADR 0001).</text>
+</svg>

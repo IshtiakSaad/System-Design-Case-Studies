@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">API rate limiter architecture</title>
+  <desc id="desc">Clients reach an API gateway that runs the limiter library with a per-IP fixed window and answers 429 itself. Allowed requests go to the API service, whose library runs a token bucket per API key and route, and to the auth service, whose library runs a sliding log for logins. Each library talks directly to a Redis Cluster of shards, one hop per check. Limit rules are read from config at startup. An admin service used by developers talks to Redis off the hot path.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="540" fill="#ffffff"/>
+
+  <!-- tier regions -->
+  <rect x="170" y="40" width="470" height="420" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="6 4"/>
+  <text x="186" y="62" font-size="12" fill="#57606a">STATELESS CALLERS - limiter is a library inside each</text>
+  <rect x="700" y="40" width="290" height="420" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="6 4"/>
+  <text x="716" y="62" font-size="12" fill="#57606a">STATEFUL - Redis Cluster</text>
+
+  <!-- connections (drawn first so boxes sit on top) -->
+  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M140,196 H188"/>
+    <path d="M360,186 L438,124"/>
+    <path d="M360,216 L438,282"/>
+    <path d="M360,201 L773,215"/>
+    <path d="M620,116 L773,106"/>
+    <path d="M620,286 L773,322"/>
+    <path d="M140,404 H438"/>
+    <path d="M620,404 L800,362"/>
+  </g>
+  <g stroke="#57606a" stroke-width="1.4" fill="none" stroke-dasharray="4 4" marker-end="url(#arrow)">
+    <path d="M275,138 V163"/>
+  </g>
+  <path d="M188,214 H142" stroke="#cf222e" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+
+  <!-- connection labels -->
+  <g font-size="12" fill="#1f2328" text-anchor="middle">
+    <text x="164" y="188">HTTPS</text>
+    <text x="164" y="232" fill="#cf222e">429</text>
+    <rect x="497" y="198" width="138" height="20" fill="#f6f8fa"/>
+    <text x="566" y="212">EVALSHA, 1 hop</text>
+    <rect x="252" y="384" width="76" height="20" fill="#f6f8fa"/>
+    <text x="290" y="398">browser</text>
+    <rect x="642" y="364" width="96" height="20" fill="#ffffff"/>
+    <text x="690" y="378">off hot path</text>
+    <text x="318" y="155" font-size="11" fill="#57606a">read at startup</text>
+  </g>
+
+  <!-- actors -->
+  <g font-size="14" fill="#1f2328" text-anchor="middle">
+    <rect x="20" y="182" width="120" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
+    <text x="80" y="209">Client</text>
+    <rect x="20" y="382" width="120" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
+    <text x="80" y="409">Developer</text>
+  </g>
+
+  <!-- rules config -->
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="190" y="82" width="170" height="56" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/>
+    <text x="275" y="105" font-size="14" font-weight="bold">Limit rules</text>
+    <text x="275" y="123" font-size="11" fill="#57606a">config in git, per route</text>
+  </g>
+
+  <!-- callers -->
+  <g text-anchor="middle" fill="#1f2328">
+    <rect x="190" y="165" width="170" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="275" y="188" font-size="14" font-weight="bold">API gateway</text>
+    <text x="275" y="206" font-size="11" fill="#57606a">library: fixed window</text>
+    <text x="275" y="222" font-size="11" fill="#57606a">per client IP</text>
+
+    <rect x="440" y="80" width="180" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="530" y="103" font-size="14" font-weight="bold">API service</text>
+    <text x="530" y="121" font-size="11" fill="#57606a">library: token bucket</text>
+    <text x="530" y="137" font-size="11" fill="#57606a">per API key + route</text>
+
+    <rect x="440" y="250" width="180" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="530" y="273" font-size="14" font-weight="bold">Auth service</text>
+    <text x="530" y="291" font-size="11" fill="#57606a">library: sliding log</text>
+    <text x="530" y="307" font-size="11" fill="#57606a">/login per account, per IP</text>
+
+    <rect x="440" y="372" width="180" height="64" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+    <text x="530" y="395" font-size="14" font-weight="bold">Admin service</text>
+    <text x="530" y="413" font-size="11" fill="#57606a">metrics, reset, allow-list</text>
+    <text x="530" y="428" font-size="11" fill="#57606a">one server</text>
+  </g>
+
+  <!-- redis shards -->
+  <g fill="#dafbe1" stroke="#2da44e">
+    <path d="M775,80 V130 A70,10 0 0 0 915,130 V80 Z"/>
+    <ellipse cx="845" cy="80" rx="70" ry="10"/>
+    <path d="M775,190 V240 A70,10 0 0 0 915,240 V190 Z"/>
+    <ellipse cx="845" cy="190" rx="70" ry="10"/>
+    <path d="M775,300 V350 A70,10 0 0 0 915,350 V300 Z"/>
+    <ellipse cx="845" cy="300" rx="70" ry="10"/>
+  </g>
+  <g text-anchor="middle" fill="#1f2328">
+    <text x="845" y="108" font-size="14" font-weight="bold">Shard 1</text>
+    <text x="845" y="124" font-size="11" fill="#57606a">primary + replica</text>
+    <text x="845" y="218" font-size="14" font-weight="bold">Shard 2</text>
+    <text x="845" y="234" font-size="11" fill="#57606a">primary + replica</text>
+    <text x="845" y="328" font-size="14" font-weight="bold">Shard ...5</text>
+    <text x="845" y="344" font-size="11" fill="#57606a">primary + replica</text>
+    <text x="845" y="400" font-size="11" fill="#57606a">sized by checks/s, not data</text>
+    <text x="845" y="416" font-size="11" fill="#57606a">replicas: failover only</text>
+  </g>
+
+  <!-- legend -->
+  <text x="20" y="490" font-size="12" fill="#57606a">Each caller box stands for several identical servers. Each check is one atomic Lua script on the shard that owns its key;</text>
+  <text x="20" y="508" font-size="12" fill="#57606a">the braces in rl:{identity}:algorithm keep one identity on one shard. Over the limit, the caller answers 429 at once.</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="440" viewBox="0 0 990 440" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Owner edit: request flow</title>
+  <desc id="desc">The owner edits a product in the admin UI. The admin UI sends PUT /products/42 with an admin token to the backend. The backend checks admin rights, updates the primary, and gets an ok. The primary replicates the change to the replica asynchronously. The backend reads the product back from the primary and returns the updated product to the admin UI.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/>
+    </marker>
+  </defs>
+
+  <rect width="990" height="440" fill="#ffffff"/>
+
+  <!-- lifelines -->
+  <g stroke="#afb8c1" stroke-dasharray="4 4">
+    <line x1="85" y1="64" x2="85" y2="424"/>
+    <line x1="265" y1="64" x2="265" y2="424"/>
+    <line x1="490" y1="64" x2="490" y2="424"/>
+    <line x1="705" y1="64" x2="705" y2="424"/>
+    <line x1="900" y1="64" x2="900" y2="424"/>
+  </g>
+
+  <!-- participants -->
+  <g font-size="14" font-weight="bold" fill="#1f2328" text-anchor="middle">
+    <rect x="20" y="16" width="130" height="48" rx="6" fill="#ffffff" stroke="#8c959f"/>
+    <text x="85" y="45">Owner</text>
+    <rect x="200" y="16" width="130" height="48" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="265" y="45">Admin UI</text>
+    <rect x="425" y="16" width="130" height="48" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="490" y="37">Catalog</text>
+    <text x="490" y="54">backend</text>
+    <rect x="640" y="16" width="130" height="48" rx="6" fill="#dafbe1" stroke="#2da44e"/>
+    <text x="705" y="45">Primary</text>
+    <rect x="835" y="16" width="130" height="48" rx="6" fill="#dafbe1" stroke="#2da44e"/>
+    <text x="900" y="45">Replica</text>
+  </g>
+
+  <!-- requests -->
+  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M85,104 H263"/>
+    <path d="M265,144 H488"/>
+    <path d="M490,176 H540 V204 H492"/>
+    <path d="M490,244 H703"/>
+    <path d="M490,364 H703"/>
+  </g>
+  <!-- responses -->
+  <g stroke="#57606a" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow)">
+    <path d="M703,284 H492"/>
+    <path d="M488,404 H267"/>
+  </g>
+  <!-- asynchronous replication -->
+  <path d="M705,324 H898" stroke="#bc4c00" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow-async)"/>
+
+  <!-- labels -->
+  <g font-size="12" fill="#1f2328">
+    <g text-anchor="middle">
+      <text x="175" y="96">edit product</text>
+      <text x="377" y="136">PUT /products/42 (admin token)</text>
+      <text x="597" y="236">UPDATE products ...</text>
+      <text x="597" y="276">ok</text>
+      <text x="802" y="316" fill="#bc4c00">replicate (async, short lag)</text>
+      <text x="597" y="356">read back (from primary)</text>
+      <text x="377" y="396">updated product</text>
+    </g>
+    <text x="548" y="194">check admin rights</text>
+  </g>
+</svg>
