@@ -1,55 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
-  <title id="title">Customer page view: request flow</title>
-  <desc id="desc">The customer asks the catalog frontend for the catalogue page. The frontend calls GET /products on the backend. The backend runs a SELECT on the primary or a replica chosen at random. The rows return as JSON, and the frontend renders the page.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
-    </marker>
-  </defs>
-
-  <rect width="900" height="340" fill="#ffffff"/>
-
-  <!-- lifelines -->
-  <g stroke="#afb8c1" stroke-dasharray="4 4">
-    <line x1="105" y1="64" x2="105" y2="322"/>
-    <line x1="335" y1="64" x2="335" y2="322"/>
-    <line x1="565" y1="64" x2="565" y2="322"/>
-    <line x1="795" y1="64" x2="795" y2="322"/>
-  </g>
-
-  <!-- participants -->
-  <g font-size="14" font-weight="bold" fill="#1f2328" text-anchor="middle">
-    <rect x="20" y="16" width="170" height="48" rx="6" fill="#ffffff" stroke="#8c959f"/>
-    <text x="105" y="45">Customer</text>
-    <rect x="250" y="16" width="170" height="48" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="335" y="45">Catalog frontend</text>
-    <rect x="480" y="16" width="170" height="48" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="565" y="45">Catalog backend</text>
-    <rect x="710" y="16" width="170" height="48" rx="6" fill="#dafbe1" stroke="#2da44e"/>
-    <text x="795" y="37">Primary or replica</text>
-    <text x="795" y="54" font-size="11" font-weight="normal" fill="#57606a">(chosen at random)</text>
-  </g>
-
-  <!-- requests -->
-  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
-    <path d="M105,104 H333"/>
-    <path d="M335,144 H563"/>
-    <path d="M565,184 H793"/>
-  </g>
-  <!-- responses -->
-  <g stroke="#57606a" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow)">
-    <path d="M793,224 H567"/>
-    <path d="M563,264 H337"/>
-    <path d="M333,304 H107"/>
-  </g>
-
-  <!-- labels -->
-  <g font-size="12" fill="#1f2328" text-anchor="middle">
-    <text x="220" y="96">GET catalogue page</text>
-    <text x="450" y="136">GET /products</text>
-    <text x="680" y="176">SELECT * FROM products</text>
-    <text x="680" y="216">rows</text>
-    <text x="450" y="256">JSON</text>
-    <text x="220" y="296">rendered page</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="352" viewBox="0 0 900 352" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">Customer read path</title>
+  <desc id="desc">The customer requests a catalogue page; the frontend calls GET /products on the backend, which runs SELECT on the primary or a replica chosen at random, and the rows return as JSON and then a rendered page.</desc>
+  <defs><marker id="m6e7781" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6e7781"/></marker></defs>
+  <rect width="900" height="352" fill="#ffffff"/>
+  <line x1="110" y1="72" x2="110" y2="344" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="330" y1="72" x2="330" y2="344" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="560" y1="72" x2="560" y2="344" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="790" y1="72" x2="790" y2="344" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M116,112 L324,112" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M336,152 L554,152" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M566,192 L784,192" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M784,232 L566,232" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m6e7781)"/>
+  <path d="M554,272 L336,272" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m6e7781)"/>
+  <path d="M324,312 L116,312" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m6e7781)"/>
+  <rect x="30.0" y="24" width="160" height="48" rx="24.0" fill="#ffffff" stroke="#8c959f"/>
+  <text x="110.0" y="53.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Customer</text>
+  <rect x="242.0" y="24" width="176" height="48" rx="8" fill="#0969da"/>
+  <path d="M246.0,24 H410.0 A8,8 0 0 1 418.0,32 V64 A8,8 0 0 1 410.0,72 H246.0 Z" fill="#ffffff"/>
+  <rect x="242.0" y="24" width="176" height="48" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="332.0" y="52.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Catalog frontend</text>
+  <rect x="472.0" y="24" width="176" height="48" rx="8" fill="#0969da"/>
+  <path d="M476.0,24 H640.0 A8,8 0 0 1 648.0,32 V64 A8,8 0 0 1 640.0,72 H476.0 Z" fill="#ffffff"/>
+  <rect x="472.0" y="24" width="176" height="48" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="562.0" y="52.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Catalog backend</text>
+  <path d="M698.0,28 V68 A92.0,8 0 0 0 882.0,68 V28 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="790.0" cy="28" rx="92.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="790.0" y="50.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Primary or replica</text>
+  <text x="790.0" y="67.0" font-size="12" fill="#59636e" text-anchor="middle">chosen at random</text>
+  <text x="220.0" y="103" font-size="12" fill="#1f2328" text-anchor="middle">GET catalogue page</text>
+  <text x="445.0" y="143" font-size="12" fill="#1f2328" text-anchor="middle">GET /products</text>
+  <text x="675.0" y="183" font-size="12" fill="#1f2328" text-anchor="middle">SELECT * FROM products</text>
+  <text x="675.0" y="223" font-size="12" fill="#59636e" text-anchor="middle">rows</text>
+  <text x="445.0" y="263" font-size="12" fill="#59636e" text-anchor="middle">JSON</text>
+  <text x="220.0" y="303" font-size="12" fill="#59636e" text-anchor="middle">rendered page</text>
 </svg>

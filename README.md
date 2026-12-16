@@ -15,3 +15,6 @@ Every case study follows [the same template](_template/case-study.md): TL;DR, co
 requirements and numbers, design, key decisions, a deep dive, results, failure modes, what broke, cross-cutting
 concerns, what is built vs designed only, open questions, key takeaways, and revision history. Major decisions get their own short
 record in `decisions/`, using [this format](_template/adr.md).
+
+All diagrams share one style and are generated from [`tools/diagrams.py`](tools/diagrams.py): edit the layout there
+and run `python tools/diagrams.py`, rather than editing the SVG files.

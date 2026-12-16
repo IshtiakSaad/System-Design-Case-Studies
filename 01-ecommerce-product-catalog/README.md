@@ -267,3 +267,4 @@ while writing it up.
 |---|---|
 | 2026-12-12 | First version: design, three ADRs, corrections from review, planned experiments |
 | 2026-12-12 | Hand-drawn SVG diagrams; added requirement IDs, routing table, excluded-components table, scaling table, known limitation and takeaways |
+| 2026-12-17 | Redrew diagrams in the shared style (`tools/diagrams.py`) |

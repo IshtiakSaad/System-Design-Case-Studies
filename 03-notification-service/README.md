@@ -114,13 +114,15 @@ bitmap:             100M x 1 bit     = 12.5 MB, exact
 
 ## 5. Design
 
-### How it grows
-
-![Six panels: direct sends; queue and workers; iterator tier; priority lanes; tracker; provider budgets per lane. Each panel highlights the boxes it adds and names the problem that forces the next step.](diagrams/evolution.svg)
-
 ### Final architecture
 
-![Final architecture: control service, meta DB, users replica, bulk queue, iterators, three priority queues and worker pools, Redis for tracker bitmaps and send budgets, providers, dead-letter queue](diagrams/architecture.svg)
+![Final architecture: control service, meta DB, users replica, bulk queue, iterators, three priority queues and worker pools, Redis for tracker bitmaps and send budgets, providers, dead-letter queue. Numbered badges mark the design step that added each part.](diagrams/architecture.svg)
+
+*The numbered badges match the steps in [section 2](#2-context-and-problem): ① queue and stateless workers (v1),
+② bulk tier (v2), ③ priority lanes (v3), ④ tracker (v4), ⑤ provider budgets (v5). Single sends go straight from
+control to P1 or P2; campaigns go through the bulk queue and iterators to P3. All three worker pools use Redis and
+the dead-letter queue; only P3's arrows are drawn. Iterators also read templates from the meta DB, and control reads
+contact details from the users replica for single sends.*
 
 Convention: each service box stands for several identical stateless servers; queues are managed (for example SQS).
 
@@ -250,6 +252,11 @@ dropped by the claim at step 5. Section 7.1 counts the duplicates under each des
 A worker that crashes after the provider accepted a message, but before recording it, cannot know whether it was
 sent. So exactly-once delivery to an external provider is impossible, and each kind of message must choose which
 failure it can live with:
+
+![Transactional messages: skip if marked, call the provider, then mark; a crash between sending and marking sends the message twice (at least once). Campaigns: claim the user, then call the provider; a crash between claiming and sending loses that one message (at most once).](diagrams/guarantees.svg)
+
+*The only difference is the order of two steps. Where the crash window falls decides whether a failure becomes a
+duplicate or a loss.*
 
 | | Payment receipt, reminder (P1/P2) | Marketing campaign (P3) |
 |---|---|---|
@@ -383,3 +390,4 @@ changed in this design:
 | Date | Change |
 |---|---|
 | 2026-12-17 | First version: requirements with unstated needs, evolution diagram, final design, five ADRs, guarantees deep dive, planned experiments, corrections from review |
+| 2026-12-17 | Redrew diagrams in the shared style (`tools/diagrams.py`): step badges on the architecture replace the six-panel evolution diagram; added the guarantees diagram |

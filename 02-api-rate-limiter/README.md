@@ -97,6 +97,11 @@ second; the data would fit on one node.
 
 ![Architecture: clients reach the API gateway, whose limiter library checks a per-IP fixed window; the API service and auth service each run their own limiter library; all libraries talk directly to Redis Cluster shards; an admin service sits off the hot path](diagrams/architecture.svg)
 
+*Each caller holds the limiter as a library and runs one atomic Lua script on the shard that owns the key: one hop.
+The braces in `rl:{identity}:…` keep all of one identity's keys on one shard. Over the limit, the caller answers 429
+at once; the gateway's rejections never reach a service. Limit rules are read from config at startup. Each caller box
+stands for several identical servers.*
+
 ### Every box and its job
 
 | Component | Its one job | Why it exists |
@@ -133,6 +138,10 @@ second; the data would fit on one node.
 ### Hot path: one request
 
 ![Hops per check: a limiter service costs 3 hops, the library costs 1](diagrams/hops.svg)
+
+*Measured locally (E3): a bare `PING` to Redis is p50 0.53 ms; a limiter script is p50 0.58–0.69 ms. The hop is most
+of a check's cost, so the service design would roughly triple it. Cost of the choice: every caller knows the Redis
+layout ([ADR 0001](decisions/0001-library-not-service.md)).*
 
 1. **Gateway.** The library takes the client IP, runs `fixed_window` on the shard that owns `rl:{ip:...}`. Over the
    limit: `429` with `Retry-After`, and the request stops here.
@@ -370,3 +379,4 @@ compare, `INCR` let through 105–113 requests against a limit of 100 (E1). Ever
 | Date | Change |
 |---|---|
 | 2026-12-16 | First version: design, four ADRs, Lua scripts and Python library, 21 tests, experiments E1–E6, corrections from review |
+| 2026-12-17 | Redrew diagrams in the shared style (`tools/diagrams.py`); explanations moved from the images into captions |

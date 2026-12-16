@@ -1,84 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="304" viewBox="0 0 1000 304" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title id="title">E-commerce product catalog architecture</title>
-  <desc id="desc">A customer reaches the catalog frontend and the shop owner reaches the admin UI. Both call one catalog backend. The backend reads and writes the database primary and reads from the read replica, which the primary updates by asynchronous replication.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
-    </marker>
-  </defs>
-
-  <rect width="1000" height="440" fill="#ffffff"/>
-
-  <!-- tier regions -->
-  <rect x="170" y="40" width="540" height="340" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="6 4"/>
-  <text x="186" y="62" font-size="12" fill="#57606a">STATELESS SERVICES - scale by adding servers</text>
-  <rect x="820" y="40" width="170" height="340" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="6 4"/>
-  <text x="836" y="62" font-size="12" fill="#57606a">STATEFUL - needs care</text>
-
-  <!-- connections (drawn first so boxes sit on top) -->
-  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
-    <path d="M140,122 H188"/>
-    <path d="M140,322 H188"/>
-    <path d="M340,122 L518,207"/>
-    <path d="M340,322 L518,237"/>
-    <path d="M690,207 L833,120"/>
-    <path d="M690,237 L833,325"/>
-    <path d="M905,155 V288" stroke="#bc4c00" stroke-dasharray="6 4"/>
-  </g>
-
-  <!-- connection labels -->
-  <g font-size="12" fill="#1f2328" text-anchor="middle">
-    <rect x="411" y="154" width="36" height="20" fill="#ffffff"/>
-    <text x="429" y="168">HTTP</text>
-    <rect x="367" y="269" width="124" height="20" fill="#ffffff"/>
-    <text x="429" y="283">HTTP + admin token</text>
-    <rect x="712" y="153" width="100" height="20" fill="#ffffff"/>
-    <text x="762" y="167">reads + writes</text>
-    <rect x="740" y="271" width="44" height="20" fill="#ffffff"/>
-    <text x="762" y="285">reads</text>
-    <rect x="845" y="212" width="120" height="20" fill="#ffffff"/>
-    <text x="905" y="226" fill="#bc4c00">async replication</text>
-  </g>
-
-  <!-- actors -->
-  <g font-size="14" fill="#1f2328" text-anchor="middle">
-    <rect x="20" y="100" width="120" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
-    <text x="80" y="127">Customer</text>
-    <rect x="20" y="300" width="120" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
-    <text x="80" y="327">Shop owner</text>
-  </g>
-
-  <!-- services -->
-  <g text-anchor="middle" fill="#1f2328">
-    <rect x="190" y="95" width="150" height="54" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="265" y="118" font-size="14" font-weight="bold">Catalog frontend</text>
-    <text x="265" y="136" font-size="11" fill="#57606a">renders customer pages</text>
-
-    <rect x="190" y="295" width="150" height="54" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="265" y="318" font-size="14" font-weight="bold">Admin UI</text>
-    <text x="265" y="336" font-size="11" fill="#57606a">renders owner screens</text>
-
-    <rect x="520" y="192" width="170" height="60" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="605" y="217" font-size="14" font-weight="bold">Catalog backend</text>
-    <text x="605" y="235" font-size="11" fill="#57606a">API + auth check on writes</text>
-  </g>
-
-  <!-- database primary -->
-  <path d="M835,95 V145 A70,10 0 0 0 975,145 V95 Z" fill="#dafbe1" stroke="#2da44e"/>
-  <ellipse cx="905" cy="95" rx="70" ry="10" fill="#dafbe1" stroke="#2da44e"/>
-  <g text-anchor="middle" fill="#1f2328">
-    <text x="905" y="123" font-size="14" font-weight="bold">Catalog DB</text>
-    <text x="905" y="139" font-size="11" fill="#57606a">primary</text>
-  </g>
-
-  <!-- database replica -->
-  <path d="M835,300 V350 A70,10 0 0 0 975,350 V300 Z" fill="#dafbe1" stroke="#2da44e"/>
-  <ellipse cx="905" cy="300" rx="70" ry="10" fill="#dafbe1" stroke="#2da44e"/>
-  <g text-anchor="middle" fill="#1f2328">
-    <text x="905" y="328" font-size="14" font-weight="bold">Catalog DB</text>
-    <text x="905" y="344" font-size="11" fill="#57606a">read replica</text>
-  </g>
-
-  <!-- legend -->
-  <text x="20" y="412" font-size="12" fill="#57606a">Each service box stands for several identical servers behind their own load balancer (not drawn).</text>
+  <desc id="desc">A customer uses the catalog frontend and the shop owner uses the admin UI; both call one catalog backend over HTTP. The backend reads and writes the database primary and reads from the read replica, which the primary updates by asynchronous replication.</desc>
+  <defs><marker id="m6e7781" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6e7781"/></marker><marker id="mbc4c00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#bc4c00"/></marker></defs>
+  <rect width="1000" height="304" fill="#ffffff"/>
+  <text x="32" y="28" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">CLIENTS</text>
+  <text x="216" y="28" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">STATELESS SERVICES</text>
+  <text x="776" y="28" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">STATEFUL</text>
+  <path d="M168,76 L216,76" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M168,236 L216,236" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M392,76 L440.0,76.0 Q448,76 448.0,84.0 L448.0,140.0 Q448,148 456.0,148.0 L504,148" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M392,236 L440.0,236.0 Q448,236 448.0,228.0 L448.0,172.0 Q448,164 456.0,164.0 L504,164" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M680,148 L720.0,148.0 Q728,148 728.0,140.0 L728.0,92.0 Q728,84 736.0,84.0 L776,84" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M680,164 L720.0,164.0 Q728,164 728.0,172.0 L728.0,236.0 Q728,244 736.0,244.0 L776,244" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M856,120 L856,200" fill="none" stroke="#bc4c00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#mbc4c00)"/>
+  <rect x="32" y="52" width="136" height="48" rx="24.0" fill="#ffffff" stroke="#8c959f"/>
+  <text x="100.0" y="81.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Customer</text>
+  <rect x="32" y="212" width="136" height="48" rx="24.0" fill="#ffffff" stroke="#8c959f"/>
+  <text x="100.0" y="241.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Shop owner</text>
+  <rect x="216" y="48" width="176" height="56" rx="8" fill="#0969da"/>
+  <path d="M220,48 H384 A8,8 0 0 1 392,56 V96 A8,8 0 0 1 384,104 H220 Z" fill="#ffffff"/>
+  <rect x="216" y="48" width="176" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="306.0" y="72.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Catalog frontend</text>
+  <text x="306.0" y="89.5" font-size="12" fill="#59636e" text-anchor="middle">customer pages</text>
+  <rect x="216" y="208" width="176" height="56" rx="8" fill="#0969da"/>
+  <path d="M220,208 H384 A8,8 0 0 1 392,216 V256 A8,8 0 0 1 384,264 H220 Z" fill="#ffffff"/>
+  <rect x="216" y="208" width="176" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="306.0" y="232.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Admin UI</text>
+  <text x="306.0" y="249.5" font-size="12" fill="#59636e" text-anchor="middle">owner screens</text>
+  <rect x="504" y="124" width="176" height="64" rx="8" fill="#0969da"/>
+  <path d="M508,124 H672 A8,8 0 0 1 680,132 V180 A8,8 0 0 1 672,188 H508 Z" fill="#ffffff"/>
+  <rect x="504" y="124" width="176" height="64" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="594.0" y="152.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Catalog backend</text>
+  <text x="594.0" y="169.5" font-size="12" fill="#59636e" text-anchor="middle">API · auth check on writes</text>
+  <path d="M776,48 V112 A80.0,8 0 0 0 936,112 V48 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="856.0" cy="48" rx="80.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="856.0" y="82.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Catalog DB</text>
+  <text x="856.0" y="99.0" font-size="12" fill="#59636e" text-anchor="middle">primary</text>
+  <path d="M776,208 V272 A80.0,8 0 0 0 936,272 V208 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="856.0" cy="208" rx="80.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="856.0" y="242.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Catalog DB</text>
+  <text x="856.0" y="259.0" font-size="12" fill="#59636e" text-anchor="middle">read replica</text>
+  <text x="456" y="112" font-size="12" fill="#59636e" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">HTTP</text>
+  <text x="456" y="212" font-size="12" fill="#59636e" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">HTTP + admin token</text>
+  <text x="720" y="112" font-size="12" fill="#59636e" text-anchor="end" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">reads + writes</text>
+  <text x="720" y="212" font-size="12" fill="#59636e" text-anchor="end" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">reads</text>
+  <text x="868" y="164" font-size="12" fill="#bc4c00" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">async replication</text>
 </svg>

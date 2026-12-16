@@ -1,111 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="992" height="520" viewBox="0 0 992 520" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title id="title">API rate limiter architecture</title>
-  <desc id="desc">Clients reach an API gateway that runs the limiter library with a per-IP fixed window and answers 429 itself. Allowed requests go to the API service, whose library runs a token bucket per API key and route, and to the auth service, whose library runs a sliding log for logins. Each library talks directly to a Redis Cluster of shards, one hop per check. Limit rules are read from config at startup. An admin service used by developers talks to Redis off the hot path.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
-    </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/>
-    </marker>
-  </defs>
-
-  <rect width="1000" height="540" fill="#ffffff"/>
-
-  <!-- tier regions -->
-  <rect x="170" y="40" width="470" height="420" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="6 4"/>
-  <text x="186" y="62" font-size="12" fill="#57606a">STATELESS CALLERS - limiter is a library inside each</text>
-  <rect x="700" y="40" width="290" height="420" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="6 4"/>
-  <text x="716" y="62" font-size="12" fill="#57606a">STATEFUL - Redis Cluster</text>
-
-  <!-- connections (drawn first so boxes sit on top) -->
-  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
-    <path d="M140,196 H188"/>
-    <path d="M360,186 L438,124"/>
-    <path d="M360,216 L438,282"/>
-    <path d="M360,201 L773,215"/>
-    <path d="M620,116 L773,106"/>
-    <path d="M620,286 L773,322"/>
-    <path d="M140,404 H438"/>
-    <path d="M620,404 L800,362"/>
-  </g>
-  <g stroke="#57606a" stroke-width="1.4" fill="none" stroke-dasharray="4 4" marker-end="url(#arrow)">
-    <path d="M275,138 V163"/>
-  </g>
-  <path d="M188,214 H142" stroke="#cf222e" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
-
-  <!-- connection labels -->
-  <g font-size="12" fill="#1f2328" text-anchor="middle">
-    <text x="164" y="188">HTTPS</text>
-    <text x="164" y="232" fill="#cf222e">429</text>
-    <rect x="497" y="198" width="138" height="20" fill="#f6f8fa"/>
-    <text x="566" y="212">EVALSHA, 1 hop</text>
-    <rect x="252" y="384" width="76" height="20" fill="#f6f8fa"/>
-    <text x="290" y="398">browser</text>
-    <rect x="642" y="364" width="96" height="20" fill="#ffffff"/>
-    <text x="690" y="378">off hot path</text>
-    <text x="318" y="155" font-size="11" fill="#57606a">read at startup</text>
-  </g>
-
-  <!-- actors -->
-  <g font-size="14" fill="#1f2328" text-anchor="middle">
-    <rect x="20" y="182" width="120" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
-    <text x="80" y="209">Client</text>
-    <rect x="20" y="382" width="120" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
-    <text x="80" y="409">Developer</text>
-  </g>
-
-  <!-- rules config -->
-  <g text-anchor="middle" fill="#1f2328">
-    <rect x="190" y="82" width="170" height="56" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/>
-    <text x="275" y="105" font-size="14" font-weight="bold">Limit rules</text>
-    <text x="275" y="123" font-size="11" fill="#57606a">config in git, per route</text>
-  </g>
-
-  <!-- callers -->
-  <g text-anchor="middle" fill="#1f2328">
-    <rect x="190" y="165" width="170" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="275" y="188" font-size="14" font-weight="bold">API gateway</text>
-    <text x="275" y="206" font-size="11" fill="#57606a">library: fixed window</text>
-    <text x="275" y="222" font-size="11" fill="#57606a">per client IP</text>
-
-    <rect x="440" y="80" width="180" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="530" y="103" font-size="14" font-weight="bold">API service</text>
-    <text x="530" y="121" font-size="11" fill="#57606a">library: token bucket</text>
-    <text x="530" y="137" font-size="11" fill="#57606a">per API key + route</text>
-
-    <rect x="440" y="250" width="180" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="530" y="273" font-size="14" font-weight="bold">Auth service</text>
-    <text x="530" y="291" font-size="11" fill="#57606a">library: sliding log</text>
-    <text x="530" y="307" font-size="11" fill="#57606a">/login per account, per IP</text>
-
-    <rect x="440" y="372" width="180" height="64" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
-    <text x="530" y="395" font-size="14" font-weight="bold">Admin service</text>
-    <text x="530" y="413" font-size="11" fill="#57606a">metrics, reset, allow-list</text>
-    <text x="530" y="428" font-size="11" fill="#57606a">one server</text>
-  </g>
-
-  <!-- redis shards -->
-  <g fill="#dafbe1" stroke="#2da44e">
-    <path d="M775,80 V130 A70,10 0 0 0 915,130 V80 Z"/>
-    <ellipse cx="845" cy="80" rx="70" ry="10"/>
-    <path d="M775,190 V240 A70,10 0 0 0 915,240 V190 Z"/>
-    <ellipse cx="845" cy="190" rx="70" ry="10"/>
-    <path d="M775,300 V350 A70,10 0 0 0 915,350 V300 Z"/>
-    <ellipse cx="845" cy="300" rx="70" ry="10"/>
-  </g>
-  <g text-anchor="middle" fill="#1f2328">
-    <text x="845" y="108" font-size="14" font-weight="bold">Shard 1</text>
-    <text x="845" y="124" font-size="11" fill="#57606a">primary + replica</text>
-    <text x="845" y="218" font-size="14" font-weight="bold">Shard 2</text>
-    <text x="845" y="234" font-size="11" fill="#57606a">primary + replica</text>
-    <text x="845" y="328" font-size="14" font-weight="bold">Shard ...5</text>
-    <text x="845" y="344" font-size="11" fill="#57606a">primary + replica</text>
-    <text x="845" y="400" font-size="11" fill="#57606a">sized by checks/s, not data</text>
-    <text x="845" y="416" font-size="11" fill="#57606a">replicas: failover only</text>
-  </g>
-
-  <!-- legend -->
-  <text x="20" y="490" font-size="12" fill="#57606a">Each caller box stands for several identical servers. Each check is one atomic Lua script on the shard that owns its key;</text>
-  <text x="20" y="508" font-size="12" fill="#57606a">the braces in rl:{identity}:algorithm keep one identity on one shard. Over the limit, the caller answers 429 at once.</text>
+  <desc id="desc">Clients reach the API gateway, whose limiter library checks a per-IP fixed window and answers 429 at once. The gateway forwards to the API service (token bucket per API key and route) and the auth service (sliding log for logins). Each caller runs one atomic script on the Redis Cluster shard that owns the key: one hop. The admin service, used by developers, is off the hot path.</desc>
+  <defs><marker id="m6e7781" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6e7781"/></marker><marker id="mcf222e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#cf222e"/></marker></defs>
+  <rect width="992" height="520" fill="#ffffff"/>
+  <rect x="32" y="384" width="928" height="112" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="408" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">REDIS CLUSTER · 5 SHARDS · EACH KEY ON ONE SHARD</text>
+  <path d="M356,80 L356,128" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M372,128 L372,80" fill="none" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#mcf222e)"/>
+  <path d="M264,168 L140.0,168.0 Q132,168 132.0,176.0 L132,248" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M464,168 L588.0,168.0 Q596,168 596.0,176.0 L596,248" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M364,208 L364,384" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M132,328 L132,384" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M596,328 L596,384" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M860,80 L860,248" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M860,328 L860,384" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <rect x="284" y="32" width="160" height="48" rx="24.0" fill="#ffffff" stroke="#8c959f"/>
+  <text x="364.0" y="61.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Client</text>
+  <rect x="780" y="32" width="160" height="48" rx="24.0" fill="#ffffff" stroke="#8c959f"/>
+  <text x="860.0" y="61.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Developer</text>
+  <rect x="264" y="128" width="200" height="80" rx="8" fill="#0969da"/>
+  <path d="M268,128 H456 A8,8 0 0 1 464,136 V200 A8,8 0 0 1 456,208 H268 Z" fill="#ffffff"/>
+  <rect x="264" y="128" width="200" height="80" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="366.0" y="152.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">API gateway</text>
+  <text x="366.0" y="169.5" font-size="12" fill="#59636e" text-anchor="middle">fixed window · per client IP</text>
+  <rect x="305.5" y="178.5" width="121" height="18" rx="9" fill="#fff8c5" stroke="#d4a72c"/>
+  <text x="366.0" y="191.5" font-size="11" fill="#7d4e00" text-anchor="middle">limiter library</text>
+  <rect x="32" y="248" width="200" height="80" rx="8" fill="#0969da"/>
+  <path d="M36,248 H224 A8,8 0 0 1 232,256 V320 A8,8 0 0 1 224,328 H36 Z" fill="#ffffff"/>
+  <rect x="32" y="248" width="200" height="80" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="134.0" y="272.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">API service</text>
+  <text x="134.0" y="289.5" font-size="12" fill="#59636e" text-anchor="middle">token bucket · key + route</text>
+  <rect x="73.5" y="298.5" width="121" height="18" rx="9" fill="#fff8c5" stroke="#d4a72c"/>
+  <text x="134.0" y="311.5" font-size="11" fill="#7d4e00" text-anchor="middle">limiter library</text>
+  <rect x="496" y="248" width="200" height="80" rx="8" fill="#0969da"/>
+  <path d="M500,248 H688 A8,8 0 0 1 696,256 V320 A8,8 0 0 1 688,328 H500 Z" fill="#ffffff"/>
+  <rect x="496" y="248" width="200" height="80" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="598.0" y="272.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Auth service</text>
+  <text x="598.0" y="289.5" font-size="12" fill="#59636e" text-anchor="middle">sliding log · account, IP</text>
+  <rect x="537.5" y="298.5" width="121" height="18" rx="9" fill="#fff8c5" stroke="#d4a72c"/>
+  <text x="598.0" y="311.5" font-size="11" fill="#7d4e00" text-anchor="middle">limiter library</text>
+  <rect x="760" y="248" width="200" height="80" rx="8" fill="#8250df"/>
+  <path d="M764,248 H952 A8,8 0 0 1 960,256 V320 A8,8 0 0 1 952,328 H764 Z" fill="#ffffff"/>
+  <rect x="760" y="248" width="200" height="80" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="862.0" y="284.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Admin service</text>
+  <text x="862.0" y="301.5" font-size="12" fill="#59636e" text-anchor="middle">metrics · reset · allow-list</text>
+  <path d="M56,428 V472 A80.0,8 0 0 0 216,472 V428 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="136.0" cy="428" rx="80.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="136.0" y="452.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Shard 1</text>
+  <text x="136.0" y="469.0" font-size="12" fill="#59636e" text-anchor="middle">primary + replica</text>
+  <path d="M236,428 V472 A80.0,8 0 0 0 396,472 V428 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="316.0" cy="428" rx="80.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="316.0" y="452.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Shard 2</text>
+  <text x="316.0" y="469.0" font-size="12" fill="#59636e" text-anchor="middle">primary + replica</text>
+  <path d="M416,428 V472 A80.0,8 0 0 0 576,472 V428 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="496.0" cy="428" rx="80.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="496.0" y="452.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Shard 3</text>
+  <text x="496.0" y="469.0" font-size="12" fill="#59636e" text-anchor="middle">primary + replica</text>
+  <path d="M596,428 V472 A80.0,8 0 0 0 756,472 V428 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="676.0" cy="428" rx="80.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="676.0" y="452.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Shard 4</text>
+  <text x="676.0" y="469.0" font-size="12" fill="#59636e" text-anchor="middle">primary + replica</text>
+  <path d="M776,428 V472 A80.0,8 0 0 0 936,472 V428 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="856.0" cy="428" rx="80.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="856.0" y="452.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Shard 5</text>
+  <text x="856.0" y="469.0" font-size="12" fill="#59636e" text-anchor="middle">primary + replica</text>
+  <text x="348" y="108" font-size="12" fill="#59636e" text-anchor="end" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">HTTPS</text>
+  <text x="380" y="108" font-size="12" fill="#cf222e" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">429</text>
+  <text x="372" y="300" font-size="12" fill="#59636e" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1 hop</text>
+  <text x="868" y="168" font-size="12" fill="#59636e" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">browser</text>
+  <text x="868" y="360" font-size="12" fill="#59636e" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">off the hot path</text>
 </svg>

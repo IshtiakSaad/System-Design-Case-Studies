@@ -1,137 +1,142 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1072" height="456" viewBox="0 0 1072 456" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title id="title">Notification service: final architecture</title>
-  <desc id="desc">Teams and services call the control service, which stores templates and campaigns in the meta database and reads contacts and opt-outs from a users database replica. Single notifications go straight to the P1 or P2 queue. Campaigns are split into chunks on a bulk queue; iterators read the cohort from the users replica and templates from the meta database, filter already-claimed users against the tracker in Redis, and enqueue one message per user on P3 or P2. Each lane has its own worker pool, which takes a token from its lane's provider budget in Redis, claims or marks the send in the tracker, and calls the providers. Messages that fail five times go to a dead-letter queue.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
-    </marker>
-  </defs>
-
-  <rect width="1000" height="490" fill="#ffffff"/>
-
-  <!-- column labels -->
-  <g font-size="12" fill="#57606a">
-    <text x="200" y="20">CONTROL AND BULK</text>
-    <text x="460" y="20">LANES</text>
-    <text x="660" y="20">WORKER POOLS</text>
-    <text x="860" y="20">EXTERNAL</text>
-  </g>
-
-  <!-- connections (drawn first so boxes sit on top) -->
-  <g stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
-    <path d="M150,62 H198"/>
-    <path d="M240,94 L118,134"/>
-    <path d="M210,94 L122,296"/>
-    <path d="M370,52 L458,60"/>
-    <path d="M370,74 L458,126"/>
-    <path d="M285,94 V168"/>
-    <path d="M285,214 V288"/>
-    <path d="M200,300 L136,192"/>
-    <path d="M150,326 H198"/>
-    <path d="M370,302 L458,212"/>
-    <path d="M370,294 L458,146"/>
-    <path d="M370,336 L658,348"/>
-    <path d="M600,62 H658"/>
-    <path d="M600,132 H658"/>
-    <path d="M600,202 H658"/>
-    <path d="M800,62 L858,96"/>
-    <path d="M800,132 H858"/>
-    <path d="M800,202 L858,168"/>
-    <path d="M730,224 V308"/>
-    <path d="M800,214 L858,256"/>
-  </g>
-
-  <!-- connection labels -->
-  <g font-size="12" fill="#1f2328" text-anchor="middle">
-    <rect x="452" y="322" width="140" height="20" fill="#ffffff"/>
-    <text x="522" y="336">filter (GETBIT)</text>
-    <rect x="650" y="256" width="160" height="20" fill="#ffffff"/>
-    <text x="730" y="270">token, then claim / mark</text>
-    <rect x="390" y="76" width="56" height="18" fill="#ffffff"/>
-    <text x="418" y="89">single</text>
-    <rect x="378" y="250" width="72" height="18" fill="#ffffff"/>
-    <text x="414" y="263">campaign</text>
-  </g>
-
-  <!-- actor -->
-  <rect x="20" y="40" width="130" height="44" rx="22" fill="#ffffff" stroke="#8c959f"/>
-  <text x="85" y="67" font-size="13" fill="#1f2328" text-anchor="middle">Teams, services</text>
-
-  <!-- stores -->
-  <g fill="#dafbe1" stroke="#2da44e">
-    <path d="M20,140 V184 A65,9 0 0 0 150,184 V140 Z"/>
-    <ellipse cx="85" cy="140" rx="65" ry="9"/>
-    <path d="M20,300 V344 A65,9 0 0 0 150,344 V300 Z"/>
-    <ellipse cx="85" cy="300" rx="65" ry="9"/>
-    <path d="M660,320 V372 A70,10 0 0 0 800,372 V320 Z"/>
-    <ellipse cx="730" cy="320" rx="70" ry="10"/>
-  </g>
-  <g text-anchor="middle" fill="#1f2328">
-    <text x="85" y="167" font-size="14" font-weight="bold">Meta DB</text>
-    <text x="85" y="182" font-size="11" fill="#57606a">templates, campaigns</text>
-    <text x="85" y="327" font-size="14" font-weight="bold">Users replica</text>
-    <text x="85" y="342" font-size="11" fill="#57606a">contacts, opt-outs</text>
-    <text x="730" y="347" font-size="14" font-weight="bold">Redis</text>
-    <text x="730" y="363" font-size="11" fill="#57606a">tracker bitmaps,</text>
-    <text x="730" y="377" font-size="11" fill="#57606a">send budgets</text>
-  </g>
-
-  <!-- control and bulk -->
-  <g text-anchor="middle" fill="#1f2328">
-    <rect x="200" y="30" width="170" height="64" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="285" y="54" font-size="14" font-weight="bold">Control service</text>
-    <text x="285" y="71" font-size="11" fill="#57606a">API, render, route</text>
-    <text x="285" y="85" font-size="11" fill="#57606a">split campaigns into chunks</text>
-
-    <rect x="200" y="170" width="170" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="285" y="196" font-size="14" font-weight="bold">Bulk queue</text>
-
-    <rect x="200" y="290" width="170" height="64" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="285" y="314" font-size="14" font-weight="bold">Iterators</text>
-    <text x="285" y="331" font-size="11" fill="#57606a">cohort, opt-outs, render</text>
-    <text x="285" y="345" font-size="11" fill="#57606a">one 100k-user chunk per job</text>
-  </g>
-
-  <!-- lanes -->
-  <g text-anchor="middle" fill="#1f2328">
-    <rect x="460" y="40" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="530" y="59" font-size="14" font-weight="bold">P1 queue</text>
-    <text x="530" y="75" font-size="11" fill="#57606a">transactional</text>
-    <rect x="460" y="110" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="530" y="129" font-size="14" font-weight="bold">P2 queue</text>
-    <text x="530" y="145" font-size="11" fill="#57606a">default</text>
-    <rect x="460" y="180" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="530" y="199" font-size="14" font-weight="bold">P3 queue</text>
-    <text x="530" y="215" font-size="11" fill="#57606a">marketing</text>
-  </g>
-
-  <!-- pools -->
-  <g text-anchor="middle" fill="#1f2328">
-    <rect x="660" y="40" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="730" y="59" font-size="14" font-weight="bold">P1 workers</text>
-    <text x="730" y="75" font-size="11" fill="#57606a">budget 1,000/s</text>
-    <rect x="660" y="110" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="730" y="129" font-size="14" font-weight="bold">P2 workers</text>
-    <text x="730" y="145" font-size="11" fill="#57606a">budget 1,000/s</text>
-    <rect x="660" y="180" width="140" height="44" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="730" y="199" font-size="14" font-weight="bold">P3 workers</text>
-    <text x="730" y="215" font-size="11" fill="#57606a">budget 3,000/s</text>
-  </g>
-
-  <!-- external -->
-  <g text-anchor="middle" fill="#1f2328">
-    <rect x="860" y="60" width="120" height="140" rx="6" fill="#ffffff" stroke="#8c959f"/>
-    <text x="920" y="120" font-size="14" font-weight="bold">Providers</text>
-    <text x="920" y="138" font-size="11" fill="#57606a">email, push, SMS</text>
-    <text x="920" y="152" font-size="11" fill="#57606a">rate-limited</text>
-    <rect x="860" y="240" width="120" height="50" rx="6" fill="#ffebe9" stroke="#ff8182"/>
-    <text x="920" y="262" font-size="13" font-weight="bold">Dead-letter</text>
-    <text x="920" y="279" font-size="13" font-weight="bold">queue</text>
-    <text x="920" y="308" font-size="11" fill="#57606a">after 5 failed attempts</text>
-  </g>
-
-  <!-- legend -->
-  <text x="20" y="430" font-size="12" fill="#57606a">Single notifications go straight to P1 or P2. Campaigns are split into chunks on the bulk queue, expanded by iterators and sent on P3 (or P2).</text>
-  <text x="20" y="448" font-size="12" fill="#57606a">Workers take a token from their lane's provider budget before each call. P3 workers claim the user's bit before sending; P1/P2 workers mark after</text>
-  <text x="20" y="466" font-size="12" fill="#57606a">sending (ADR 0004). Each service box stands for several identical stateless servers; queues are managed (e.g. SQS).</text>
+  <desc id="desc">Teams call the control service, which stores templates in the meta DB. Single notifications go to the P1 or P2 queue; campaigns go in chunks to the bulk queue, where iterators read the cohort from the users replica, filter against the tracker in Redis and enqueue on P3. Each priority lane has its own queue and worker pool; workers take a token from their lane's provider budget and claim or mark the send in Redis before calling the providers. Failed messages go to a dead-letter queue. Numbered badges mark the design step that added each part.</desc>
+  <defs><marker id="m6e7781" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6e7781"/></marker></defs>
+  <rect width="1072" height="456" fill="#ffffff"/>
+  <text x="32" y="64" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">CALLERS AND DATA</text>
+  <text x="216" y="64" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">CONTROL AND BULK</text>
+  <rect x="472" y="40" width="392" height="272" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="488" y="64" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">PRIORITY LANES</text>
+  <text x="904" y="64" font-size="11" fill="#59636e" text-anchor="start" font-weight="600" letter-spacing="0.08em">EXTERNAL</text>
+  <path d="M640,108 L696,108" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M640,188 L696,188" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M640,268 L696,268" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M168,108 L216,108" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M216,124 L208.0,124.0 Q200,124 200.0,132.0 L200.0,216.0 Q200,224 192.0,224.0 L168,224" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M400,108 L488,108" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M400,108 L440.0,108.0 Q448,108 448.0,116.0 L448.0,180.0 Q448,188 456.0,188.0 L488,188" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M308,136 L308,200" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M308,256 L308,320" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M168,348 L216,348" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M400,340 L456.0,340.0 Q464,340 464.0,332.0 L464.0,276.0 Q464,268 472.0,268.0 L488,268" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M400,364 L696,364" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M848,108 L904,108" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M848,188 L904,188" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M848,256 L872.0,256.0 Q880,256 880.0,248.0 L880.0,212.0 Q880,204 888.0,204.0 L904,204" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M848,276 L904,276" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <path d="M772,296 L772,328" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m6e7781)"/>
+  <circle cx="624" cy="60" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="624" y="64" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+  <circle cx="650" cy="60" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="650" y="64" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+  <rect x="32" y="84" width="136" height="48" rx="24.0" fill="#ffffff" stroke="#8c959f"/>
+  <text x="100.0" y="113.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Teams, services</text>
+  <path d="M32,196 V252 A68.0,8 0 0 0 168,252 V196 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="100.0" cy="196" rx="68.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="100.0" y="226.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Meta DB</text>
+  <text x="100.0" y="243.0" font-size="12" fill="#59636e" text-anchor="middle">templates</text>
+  <path d="M32,320 V376 A68.0,8 0 0 0 168,376 V320 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="100.0" cy="320" rx="68.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="100.0" y="350.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Users replica</text>
+  <text x="100.0" y="367.0" font-size="12" fill="#59636e" text-anchor="middle">contacts, opt-outs</text>
+  <rect x="216" y="80" width="184" height="56" rx="8" fill="#0969da"/>
+  <path d="M220,80 H392 A8,8 0 0 1 400,88 V128 A8,8 0 0 1 392,136 H220 Z" fill="#ffffff"/>
+  <rect x="216" y="80" width="184" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="310.0" y="104.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Control service</text>
+  <text x="310.0" y="121.5" font-size="12" fill="#59636e" text-anchor="middle">render · route · chunk</text>
+  <rect x="216" y="200" width="184" height="56" rx="8" fill="#bf8700"/>
+  <path d="M220,200 H392 A8,8 0 0 1 400,208 V248 A8,8 0 0 1 392,256 H220 Z" fill="#ffffff"/>
+  <rect x="216" y="200" width="184" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <rect x="384" y="220.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="378" y="220.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="372" y="220.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <text x="302.0" y="224.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Bulk queue</text>
+  <text x="302.0" y="241.5" font-size="12" fill="#59636e" text-anchor="middle">100k-user chunks</text>
+  <circle cx="396" cy="200" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="396" y="204" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+  <rect x="216" y="320" width="184" height="56" rx="8" fill="#0969da"/>
+  <path d="M220,320 H392 A8,8 0 0 1 400,328 V368 A8,8 0 0 1 392,376 H220 Z" fill="#ffffff"/>
+  <rect x="216" y="320" width="184" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="310.0" y="344.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Iterators</text>
+  <text x="310.0" y="361.5" font-size="12" fill="#59636e" text-anchor="middle">cohort · opt-outs · render</text>
+  <circle cx="396" cy="320" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="396" y="324" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+  <rect x="488" y="80" width="152" height="56" rx="8" fill="#bf8700"/>
+  <path d="M492,80 H632 A8,8 0 0 1 640,88 V128 A8,8 0 0 1 632,136 H492 Z" fill="#ffffff"/>
+  <rect x="488" y="80" width="152" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <rect x="624" y="100.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="618" y="100.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="612" y="100.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <text x="558.0" y="104.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">P1 queue</text>
+  <text x="558.0" y="121.5" font-size="12" fill="#59636e" text-anchor="middle">transactional</text>
+  <rect x="696" y="80" width="152" height="56" rx="8" fill="#0969da"/>
+  <path d="M700,80 H840 A8,8 0 0 1 848,88 V128 A8,8 0 0 1 840,136 H700 Z" fill="#ffffff"/>
+  <rect x="696" y="80" width="152" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="774.0" y="104.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">P1 workers</text>
+  <text x="774.0" y="121.5" font-size="12" fill="#59636e" text-anchor="middle">1,000 sends/s</text>
+  <rect x="488" y="160" width="152" height="56" rx="8" fill="#bf8700"/>
+  <path d="M492,160 H632 A8,8 0 0 1 640,168 V208 A8,8 0 0 1 632,216 H492 Z" fill="#ffffff"/>
+  <rect x="488" y="160" width="152" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <rect x="624" y="180.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="618" y="180.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="612" y="180.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <text x="558.0" y="184.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">P2 queue</text>
+  <text x="558.0" y="201.5" font-size="12" fill="#59636e" text-anchor="middle">default</text>
+  <rect x="696" y="160" width="152" height="56" rx="8" fill="#0969da"/>
+  <path d="M700,160 H840 A8,8 0 0 1 848,168 V208 A8,8 0 0 1 840,216 H700 Z" fill="#ffffff"/>
+  <rect x="696" y="160" width="152" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="774.0" y="184.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">P2 workers</text>
+  <text x="774.0" y="201.5" font-size="12" fill="#59636e" text-anchor="middle">1,000 sends/s</text>
+  <rect x="488" y="240" width="152" height="56" rx="8" fill="#bf8700"/>
+  <path d="M492,240 H632 A8,8 0 0 1 640,248 V288 A8,8 0 0 1 632,296 H492 Z" fill="#ffffff"/>
+  <rect x="488" y="240" width="152" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <rect x="624" y="260.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="618" y="260.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <rect x="612" y="260.0" width="3" height="16" rx="1" fill="#bf8700" fill-opacity="0.45"/>
+  <text x="558.0" y="264.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">P3 queue</text>
+  <text x="558.0" y="281.5" font-size="12" fill="#59636e" text-anchor="middle">marketing</text>
+  <rect x="696" y="240" width="152" height="56" rx="8" fill="#0969da"/>
+  <path d="M700,240 H840 A8,8 0 0 1 848,248 V288 A8,8 0 0 1 840,296 H700 Z" fill="#ffffff"/>
+  <rect x="696" y="240" width="152" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="774.0" y="264.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">P3 workers</text>
+  <text x="774.0" y="281.5" font-size="12" fill="#59636e" text-anchor="middle">3,000 sends/s</text>
+  <rect x="904" y="80" width="136" height="136" rx="8" fill="#6e7781"/>
+  <path d="M908,80 H1032 A8,8 0 0 1 1040,88 V208 A8,8 0 0 1 1032,216 H908 Z" fill="#ffffff"/>
+  <rect x="904" y="80" width="136" height="136" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="974.0" y="144.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Providers</text>
+  <text x="974.0" y="161.5" font-size="12" fill="#59636e" text-anchor="middle">email · push · SMS</text>
+  <rect x="904" y="240" width="136" height="56" rx="8" fill="#cf222e"/>
+  <path d="M908,240 H1032 A8,8 0 0 1 1040,248 V288 A8,8 0 0 1 1032,296 H908 Z" fill="#fff5f5"/>
+  <rect x="904" y="240" width="136" height="56" rx="8" fill="none" stroke="#d0d7de"/>
+  <text x="974.0" y="264.5" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Dead-letter</text>
+  <text x="974.0" y="281.5" font-size="12" fill="#59636e" text-anchor="middle">after 5 failures</text>
+  <path d="M696,336 V392 A76.0,8 0 0 0 848,392 V336 Z" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <ellipse cx="772.0" cy="336" rx="76.0" ry="8" fill="#f3fbf5" stroke="#1a7f37" stroke-width="1.2"/>
+  <text x="772.0" y="366.0" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Redis</text>
+  <text x="772.0" y="383.0" font-size="12" fill="#59636e" text-anchor="middle">tracker · budgets</text>
+  <circle cx="844" cy="330" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="844" y="334" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+  <circle cx="818" cy="330" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="818" y="334" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+  <text x="424" y="100" font-size="12" fill="#59636e" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">single</text>
+  <text x="316" y="172" font-size="12" fill="#59636e" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">campaigns</text>
+  <text x="192" y="340" font-size="12" fill="#59636e" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">scan</text>
+  <text x="432" y="332" font-size="12" fill="#59636e" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">chunk</text>
+  <text x="560" y="356" font-size="12" fill="#59636e" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">filter</text>
+  <text x="764" y="318" font-size="12" fill="#59636e" text-anchor="end" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">token · claim</text>
+  <circle cx="43" cy="432" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="43" y="436" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+  <text x="60" y="436" font-size="12" fill="#59636e" text-anchor="start">queue + stateless workers</text>
+  <circle cx="251" cy="432" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="251" y="436" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+  <text x="268" y="436" font-size="12" fill="#59636e" text-anchor="start">bulk tier</text>
+  <circle cx="459" cy="432" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="459" y="436" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+  <text x="476" y="436" font-size="12" fill="#59636e" text-anchor="start">priority lanes</text>
+  <circle cx="667" cy="432" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="667" y="436" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+  <text x="684" y="436" font-size="12" fill="#59636e" text-anchor="start">tracker</text>
+  <circle cx="875" cy="432" r="11" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text x="875" y="436" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+  <text x="892" y="436" font-size="12" fill="#59636e" text-anchor="start">provider budgets</text>
 </svg>
